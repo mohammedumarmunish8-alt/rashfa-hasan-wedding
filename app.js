@@ -195,48 +195,27 @@ $('#downloadIcs').addEventListener('click', () => {
 const audio = $('#nasheed');
 const sound = $('#sound');
 const soundLabel = $('#soundLabel');
-
 function updateSound() {
   const playing = !audio.paused;
   soundLabel.textContent = playing ? 'Pause Nasheed' : 'Play Nasheed';
   sound.setAttribute('aria-pressed', String(playing));
-  sound.setAttribute('aria-label', playing ? 'Pause Bride of Light wedding Nasheed' : 'Play Bride of Light wedding Nasheed');
+  sound.setAttribute('aria-label', playing ? 'Pause Nasheed' : 'Play Nasheed');
 }
-
-sound.addEventListener('click', async () => {
-  if (!audio.paused) {
-    audio.pause();
-    updateSound();
-    return;
-  }
-  try {
-    await audio.play();
-    updateSound();
-  } catch {
-    updateSound();
-    console.info('Nasheed playback unavailable; please try the play button again.');
-  }
-});
-audio.addEventListener('ended', updateSound);
-audio.addEventListener('pause', updateSound);
-audio.addEventListener('error', updateSound);
-
-// Start softly when the guest opens the invitation (a user gesture).
 function startWelcomeNasheed() {
-  if (!audio || !audio.paused) return;
-  audio.volume = 0;
-  audio.play().then(() => {
+  if (!audio.paused) return;
+  audio.muted = false;
+  audio.volume = 1;
+  if (audio.error) audio.load();
+  audio.play().then(updateSound).catch(err => {
     updateSound();
-    const start = performance.now();
-    const fade = (now) => {
-      if (audio.paused) return;
-      const t = Math.min(1, (now - start) / 2200);
-      audio.volume = 0.65 * t;
-      if (t < 1) requestAnimationFrame(fade);
-    };
-    requestAnimationFrame(fade);
-  }).catch(() => { updateSound(); });
+    console.warn('Nasheed playback failed:', err);
+  });
 }
+sound.addEventListener('click', () => {
+  if (!audio.paused) audio.pause();
+  else startWelcomeNasheed();
+});
+for (const event of ['playing', 'pause', 'ended', 'error']) audio.addEventListener(event, updateSound);
 
 // 7. Interactive RSVP Pills & Submission
 $$('.choice-pill').forEach(btn => {
