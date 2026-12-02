@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261202-scroll">
 </head>
 <body>
   <!-- Ambient Floating Petals Canvas -->
@@ -378,7 +378,7 @@
           <div class="mini-divider">❀</div>
           <div class="closing-names">FATHIMA RASHFA &amp; HASAN ZUBAIR</div>
           <p class="closing-meta">23rd May 2027 · Indiana Convention Center, Mangaluru</p>
-          <p class="closing-host">With love, B K Abdul Rauf &amp; Safana <br><a href="tel:+919980801513">+91 99808 01513</a></p>
+          <p class="closing-host">With love, B K Abdul Rauf &amp; Safana · <a href="tel:+919980801513">+91 99808 01513</a></p>
         </div>
 
         <div class="creator-credits">
@@ -399,6 +399,8 @@
     <a href="#rsvp" class="nav-pill" data-target="rsvp">RSVP</a>
     <a href="#wishes" class="nav-pill" data-target="wishes">Wishes</a>
   </nav>
+
+  <button id="autoScrollToggle" class="auto-scroll-toggle" type="button" hidden aria-pressed="false">Start auto-scroll</button>
 
   <!-- Modal 1: Direct WhatsApp Blessing Selector -->
   <div id="waModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="waModalTitle">
@@ -442,6 +444,6 @@
   <!-- Supplied wedding Nasheed; playback starts after user interaction -->
   <audio id="nasheed" preload="none" loop src="assets/bride-of-light.mp3"></audio>
 
-  <script type="module" src="app.js?v=20261126-report"></script>
+  <script type="module" src="app.js?v=20261202-scroll"></script>
 </body>
 </html>

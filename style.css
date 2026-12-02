@@ -1085,3 +1085,8 @@ body { background-image: radial-gradient(ellipse at 7% 18%,rgba(249,210,221,.40)
 .creator-credits a { text-decoration-thickness:1px; text-underline-offset:4px; }
 @media(max-width:600px) { .gate-card,.hero-card { box-shadow:0 18px 45px rgba(106,62,78,.11); } }
 @media(prefers-reduced-motion:reduce) { .wax-seal-btn,.pill-btn,.tap-prompt,.choice-pill { transition:none; } }
+
+/* Auto-scroll control, above the existing bottom navigation. */
+.auto-scroll-toggle { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 21; border: 1px solid #e2caa3; border-radius: 999px; background: #fffaf7; color: #5e4450; padding: 10px 15px; font: inherit; font-size: .82rem; font-weight: 600; box-shadow: 0 4px 18px #5e445033; cursor: pointer; }
+.auto-scroll-toggle:focus-visible { outline: 3px solid #936579; outline-offset: 3px; }
+.auto-scroll-toggle[hidden] { display: none !important; }

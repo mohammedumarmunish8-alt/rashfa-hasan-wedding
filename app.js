@@ -40,6 +40,60 @@ window.addEventListener('load', () => {
   }, 650);
 });
 
+// Guest-controlled auto-scroll (independent of audio).
+const scrollToggle = $('#autoScrollToggle');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let scrollFrame = 0, scrollTimer = 0, scrollRunning = false, lastFrame = 0, targetY = 0;
+const scrollSpeed = 28; // CSS pixels per second
+function scrollButton(label, active) {
+  scrollToggle.textContent = label;
+  scrollToggle.setAttribute('aria-pressed', String(active));
+}
+function pauseAutoScroll(label = 'Resume auto-scroll') {
+  clearTimeout(scrollTimer); scrollTimer = 0;
+  cancelAnimationFrame(scrollFrame); scrollFrame = 0;
+  scrollRunning = false; lastFrame = 0;
+  scrollButton(label, false);
+}
+function scrollTick(now) {
+  if (!scrollRunning) return;
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (window.scrollY >= max - 2) { pauseAutoScroll('Auto-scroll finished'); return; }
+  if (lastFrame) targetY += scrollSpeed * Math.min(now - lastFrame, 50) / 1000;
+  lastFrame = now;
+  window.scrollTo({top: Math.min(targetY, max), behavior: 'instant'});
+  scrollFrame = requestAnimationFrame(scrollTick);
+}
+function startAutoScroll() {
+  pauseAutoScroll();
+  targetY = window.scrollY;
+  scrollRunning = true;
+  scrollButton('Pause auto-scroll', true);
+  scrollFrame = requestAnimationFrame(scrollTick);
+}
+function prepareAutoScroll() {
+  scrollToggle.hidden = false;
+  if (reducedMotion.matches) return;
+  scrollButton('Pause auto-scroll', true);
+  scrollTimer = setTimeout(startAutoScroll, 3000);
+}
+scrollToggle.addEventListener('click', () => {
+  if (scrollRunning || scrollTimer) pauseAutoScroll();
+  else startAutoScroll();
+});
+function pauseOnInteraction(event) {
+  if (event.target instanceof Node && scrollToggle.contains(event.target)) return;
+  if (scrollRunning || scrollTimer) pauseAutoScroll();
+}
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'focusin']) {
+  document.addEventListener(type, pauseOnInteraction, {passive: true});
+}
+document.addEventListener('keydown', event => {
+  if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Tab'].includes(event.key)) pauseOnInteraction(event);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && (scrollRunning || scrollTimer)) pauseAutoScroll(); });
+reducedMotion.addEventListener('change', event => { if (event.matches && (scrollRunning || scrollTimer)) pauseAutoScroll(); });
+
 // 3. Wax-Sealed Gate Opening
 function openInvite() {
   if ($('#welcome').hidden) return;
@@ -50,6 +104,7 @@ function openInvite() {
     $('#floatingNav').hidden = false;
     sessionStorage.setItem('invitationOpened', '1');
     window.scrollTo(0, 0);
+    prepareAutoScroll();
     renderKeepsakeCard($('#previewCanvas'), 540, 675);
   };
 
